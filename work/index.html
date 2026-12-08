@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Work</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#16181d;color:#e6e6e6}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 18px}
+  h1{font-size:22px;margin:0 0 18px}
+  .lock{max-width:340px;margin:12vh auto 0;background:#20232a;border:1px solid #2e323b;border-radius:12px;padding:24px}
+  input{width:100%;padding:11px 12px;font-size:16px;border-radius:8px;border:1px solid #3a3f4a;background:#14161a;color:#fff}
+  button{padding:10px 16px;font-size:15px;border:0;border-radius:8px;background:#3d7bfd;color:#fff;cursor:pointer}
+  button.alt{background:#2e323b}
+  button:disabled{opacity:.6;cursor:default}
+  .lock button{width:100%;margin-top:12px}
+  .err{color:#ff7a7a;min-height:20px;margin-top:10px;font-size:14px}
+  .card{background:#20232a;border:1px solid #2e323b;border-radius:12px;padding:16px;margin-bottom:22px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .row .name{font-weight:600;flex:1 1 100%;word-break:break-all}
+  .size{color:#9aa0aa;font-size:13px}
+  textarea{width:100%;height:340px;font:13px/1.45 Consolas,monospace;background:#14161a;color:#ddd;border:1px solid #3a3f4a;border-radius:8px;padding:10px;resize:vertical}
+  .top{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form class="lock" id="lock" autocomplete="off">
+    <h1>Password</h1>
+    <input id="pw" type="password" inputmode="text" autofocus aria-label="Password">
+    <button id="go" type="submit">Open</button>
+    <div class="err" id="err"></div>
+  </form>
+  <div id="out" hidden>
+    <div class="top"><h1>Files</h1><button class="alt" id="close">Lock</button></div>
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var API = 'https://script.google.com/macros/s/AKfycby-lDrR4EuDZNTgtJNYmsp_9Bo_pzZXc5ntL5V05AiK_VZDWHFnqMZwetdi94Q0bqCU0Q/exec';
+  async function open(pw){
+    var r = await fetch(API, {method:'POST', credentials:'omit', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({pw: pw})});
+    return r.json();
+  }
+  function show(data){
+    var list = $('list'); list.innerHTML = '';
+    data.files.forEach(function(f){
+      var card = document.createElement('div'); card.className = 'card';
+      var row = document.createElement('div'); row.className = 'row';
+      var name = document.createElement('div'); name.className = 'name'; name.textContent = f.name;
+      var size = document.createElement('span'); size.className = 'size';
+      size.textContent = (new Blob([f.text]).size/1024).toFixed(1) + ' KB';
+      var dl = document.createElement('button'); dl.textContent = 'Download';
+      dl.onclick = function(){
+        var type = /\.md$/i.test(f.name) ? 'text/markdown' : 'text/plain';
+        var url = URL.createObjectURL(new Blob([f.text], {type: type + ';charset=utf-8'}));
+        var a = document.createElement('a'); a.href = url; a.download = f.name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      };
+      var ta = document.createElement('textarea'); ta.readOnly = true; ta.value = f.text; ta.spellcheck = false;
+      var cp = document.createElement('button'); cp.className = 'alt'; cp.textContent = 'Copy text';
+      cp.onclick = async function(){
+        try { await navigator.clipboard.writeText(f.text); }
+        catch(e){ ta.focus(); ta.select(); document.execCommand('copy'); }
+        cp.textContent = 'Copied'; setTimeout(function(){ cp.textContent = 'Copy text'; }, 1500);
+      };
+      row.appendChild(name); row.appendChild(dl); row.appendChild(cp); row.appendChild(size);
+      card.appendChild(row); card.appendChild(ta); list.appendChild(card);
+    });
+    $('lock').hidden = true; $('out').hidden = false;
+  }
+  $('lock').addEventListener('submit', async function(e){
+    e.preventDefault();
+    var pw = $('pw').value; if (!pw) return;
+    $('go').disabled = true; $('go').textContent = 'Opening...'; $('err').textContent = '';
+    try {
+      var d = await open(pw);
+      if (d && d.ok) { show(d); $('pw').value = ''; }
+      else if (d && d.error === 'locked') $('err').textContent = 'Too many wrong tries. Wait 15 minutes.';
+      else $('err').textContent = 'Wrong password.';
+    } catch(x){ $('err').textContent = 'Could not reach the server. Try again.'; }
+    $('go').disabled = false; $('go').textContent = 'Open';
+  });
+  $('close').onclick = function(){ $('list').innerHTML = ''; $('out').hidden = true; $('lock').hidden = false; $('pw').focus(); };
+})();
+</script>
+</body>
+</html>
