@@ -80,6 +80,27 @@ code, .mono { font-family: var(--mono); font-size: 0.92em; }
 .lead { font-size: clamp(1.05rem, 1.6vw, 1.2rem); color: var(--text-2); max-width: 62ch; }
 [dir="rtl"], .ar { font-family: "Noto Sans Arabic", var(--sans); }
 
+/* ---------- theme: dark-to-cyan glow, faint grid and grain behind the top of every page ---------- */
+:root { --glow: rgba(20, 184, 212, 0.36); --glow-2: rgba(8, 92, 116, 0.24); --line: rgba(255, 255, 255, 0.045); }
+:root[data-theme="light"] { --glow: rgba(20, 184, 212, 0.24); --glow-2: rgba(11, 158, 141, 0.12); --line: rgba(10, 30, 50, 0.05); }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --glow: rgba(20, 184, 212, 0.24); --glow-2: rgba(11, 158, 141, 0.12); --line: rgba(10, 30, 50, 0.05); }
+}
+body { position: relative; isolation: isolate; }
+body::before, body::after { content: ""; position: absolute; top: 0; left: 0; right: 0; height: min(1100px, 100%); z-index: -1; pointer-events: none; }
+body::before {
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 56px 56px,
+    radial-gradient(110% 62% at 50% 0%, var(--glow), var(--glow-2) 48%, transparent 76%);
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
+}
+body::after {
+  opacity: 0.07;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent);
+}
+
 /* ---------- header ---------- */
 .site-header {
   position: sticky; top: 0; z-index: 50;
@@ -132,7 +153,7 @@ code, .mono { font-family: var(--mono); font-size: 0.92em; }
 
 /* ---------- sections ---------- */
 .section { padding: clamp(56px, 8vw, 96px) 0; }
-.section-alt { background: var(--bg-2); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.section-alt { background: color-mix(in srgb, var(--bg-2) 72%, transparent);border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .section-head { max-width: 680px; margin-bottom: 36px; }
 .eyebrow {
   display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px;
@@ -239,6 +260,31 @@ a.card:hover { text-decoration: none; border-color: var(--border-strong); transf
 .gallery .wide { grid-column: span 2; }
 .gallery .wide img { aspect-ratio: 3 / 2; height: 100%; }
 @media (max-width: 760px) { .gallery { grid-template-columns: repeat(2, 1fr); } }
+
+/* morph gallery (home page). Without JS the photos stay a plain grid. */
+.morph-stage { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.morph-stage img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); }
+@media (max-width: 760px) { .morph-stage { grid-template-columns: repeat(2, 1fr); } }
+.morph.is-live { max-width: 460px; margin: 0 auto; }
+.morph.is-live .morph-stage {
+  display: block; position: relative; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 18px;
+  border: 1px solid var(--border-strong); box-shadow: var(--shadow); background: var(--surface-2); touch-action: pan-y; user-select: none;
+}
+.morph.is-live .morph-stage > img, .morph-canvas { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border: 0; border-radius: 0; }
+.morph.is-live .morph-stage > img { opacity: 0; transition: opacity 0.6s ease; }
+.morph.is-live .morph-stage > img.on { opacity: 1; }
+.morph-canvas { opacity: 0; }
+.morph-canvas.on { opacity: 1; }
+.morph-arrow {
+  position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.25); background: rgba(0, 0, 0, 0.45); color: #fff; font: 400 24px/1 var(--sans);
+}
+.morph-prev { left: 10px; }
+.morph-next { right: 10px; }
+.morph-thumbs { display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.morph-thumb { padding: 0; width: 54px; height: 72px; border-radius: 9px; overflow: hidden; cursor: pointer; border: 2px solid transparent; background: none; opacity: 0.55; }
+.morph-thumb[aria-current="true"] { border-color: var(--accent); opacity: 1; }
+.morph-thumb img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- lists, prices, steps ---------- */
 .price-list { list-style: none; margin: 0; padding: 0; }
