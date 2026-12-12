@@ -410,6 +410,11 @@ a.card:hover { text-decoration: none; border-color: var(--border-strong); transf
 .quote p { color: var(--text); font-size: 0.98rem; margin: 0; }
 .quote footer { display: flex; justify-content: space-between; gap: 10px; color: var(--muted); font-size: 0.84rem; margin-top: 8px; }
 
+/* line icons (assets/img/icons.svg) */
+.ic { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; vertical-align: -0.25em; }
+.card-icon .ic { vertical-align: 0; }
+.link .ico, .note .ico { color: var(--accent); }
+
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--border); padding: 44px 0 34px; background: var(--bg-2); color: var(--text-2); font-size: 0.94rem; }
 .footer-grid { display: grid; grid-template-columns: 1.4fr repeat(3, 1fr); gap: 28px; }
