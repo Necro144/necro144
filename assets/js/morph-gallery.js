@@ -64,7 +64,7 @@
       'vec2 d=vec2(noise-.5)*.14;',
       'vec4 from=texture2D(a,cover(uv+d*t,ra.x));vec4 to=texture2D(b,cover(uv-d*(1.-t),rb.x));',
       'float edge=m*(1.-m)*4.;',
-      'gl_FragColor=mix(from,to,m)+vec4(.18,.9,.82,0.)*edge*.22;}'
+      'gl_FragColor=mix(from,to,m)+vec4(.83,.69,.42,0.)*edge*.22;}'
     ].join('\n'));
     if (!vs || !fs) return false;
     var prog = gl.createProgram();
