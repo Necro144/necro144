@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>Work 3</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#16181d;color:#e6e6e6}
+  .wrap{max-width:960px;margin:0 auto;padding:32px 18px}
+  h1{font-size:22px;margin:0 0 18px}
+  .lock{max-width:340px;margin:12vh auto 0;background:#20232a;border:1px solid #2e323b;border-radius:12px;padding:24px}
+  input{width:100%;padding:11px 12px;font-size:16px;border-radius:8px;border:1px solid #3a3f4a;background:#14161a;color:#fff}
+  button{padding:10px 16px;font-size:15px;border:0;border-radius:8px;background:#3d7bfd;color:#fff;cursor:pointer}
+  button.alt{background:#2e323b}
+  button:disabled{opacity:.6;cursor:default}
+  .lock button{width:100%;margin-top:12px}
+  .err{color:#ff7a7a;min-height:20px;margin-top:10px;font-size:14px}
+  .card{background:#20232a;border:1px solid #2e323b;border-radius:12px;padding:16px;margin-bottom:22px}
+  .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+  .row .name{font-weight:600;flex:1 1 100%;word-break:break-all}
+  .size{color:#9aa0aa;font-size:13px}
+  textarea{width:100%;height:340px;font:13px/1.45 Consolas,monospace;background:#14161a;color:#ddd;border:1px solid #3a3f4a;border-radius:8px;padding:10px;resize:vertical}
+  .top{display:flex;justify-content:space-between;align-items:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <form class="lock" id="lock" autocomplete="off">
+    <h1>Password</h1>
+    <input id="pw" type="password" autofocus aria-label="Master password">
+    <button id="go" type="submit">Open</button>
+    <div class="err" id="err"></div>
+  </form>
+  <div id="out" hidden>
+    <div class="top"><h1>Passwords</h1><button class="alt" id="close">Lock</button></div>
+    <input id="q" placeholder="Search..." autocomplete="off" style="margin-bottom:16px">
+    <div id="list"></div>
+  </div>
+</div>
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var API='https://script.google.com/macros/s/AKfycbwAfnqr89Lm0CXyPTWSeYrKDPNQSZoqBJ3BUrqnAf7hkTAxu07sbdLQdHl7Q5Z2DZ0r/exec', rows=[], timer;
+  async function open(pw){var r=await fetch(API,{method:'POST',credentials:'omit',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pw:pw})});return r.json();}
+  function copy(t,b){navigator.clipboard.writeText(t).catch(function(){});var o=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=o},1200);}
+  function draw(){
+    var q=$('q').value.toLowerCase(),list=$('list');list.innerHTML='';
+    rows.filter(function(r){return (r.site+' '+r.user+' '+r.note).toLowerCase().indexOf(q)>-1}).forEach(function(r){
+      var c=document.createElement('div');c.className='card';
+      var n=document.createElement('div');n.className='name';n.textContent=r.site;n.style.marginBottom='8px';c.appendChild(n);
+      function line(label,val,secret){
+        var d=document.createElement('div');d.className='row';
+        var l=document.createElement('span');l.className='size';l.style.width='80px';l.textContent=label;
+        var v=document.createElement('span');v.style.cssText='flex:1;word-break:break-all;font-family:Consolas,monospace';v.textContent=secret?'••••••••':val;
+        d.appendChild(l);d.appendChild(v);
+        if(secret){var s=document.createElement('button');s.className='alt';s.textContent='Show';var sh=false;s.onclick=function(){sh=!sh;v.textContent=sh?val:'••••••••';s.textContent=sh?'Hide':'Show'};d.appendChild(s);}
+        var cp=document.createElement('button');cp.className='alt';cp.textContent='Copy';cp.onclick=function(){copy(val,cp)};d.appendChild(cp);
+        c.appendChild(d);
+      }
+      if(r.user)line('Username',r.user,false);
+      if(r.pass)line('Password',r.pass,true);
+      if(r.note){var t=document.createElement('div');t.className='size';t.textContent=r.note;c.appendChild(t);}
+      list.appendChild(c);
+    });
+    if(!list.children.length)list.innerHTML='<div class="size">Nothing found.</div>';
+  }
+  function lock(){rows=[];$('list').innerHTML='';$('q').value='';$('out').hidden=true;$('lock').hidden=false;$('pw').focus();}
+  function arm(){clearTimeout(timer);timer=setTimeout(lock,300000);}
+  $('lock').addEventListener('submit',async function(e){
+    e.preventDefault();var pw=$('pw').value;if(!pw)return;
+    $('go').disabled=true;$('go').textContent='Opening...';$('err').textContent='';
+    try{var d=await open(pw);
+      if(d&&d.ok){rows=d.rows;$('pw').value='';$('lock').hidden=true;$('out').hidden=false;draw();arm();}
+      else if(d&&d.error==='locked')$('err').textContent='Too many wrong tries. Wait 15 minutes.';
+      else if(d&&d.error==='nosheet')$('err').textContent='Sheet tab "Vault" is missing.';
+      else $('err').textContent='Wrong password.';
+    }catch(x){$('err').textContent='Could not reach the server. Try again.';}
+    $('go').disabled=false;$('go').textContent='Open';
+  });
+  $('q').oninput=function(){draw();arm()};$('close').onclick=lock;
+})();
+</script>
+</body>
+</html>
