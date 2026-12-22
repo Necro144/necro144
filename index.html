@@ -70,6 +70,46 @@
     </div>
   </section>
 
+  <section class="section" id="live-strip" style="padding:28px 0 8px">
+    <div class="wrap">
+      <div class="server-box reveal" style="display:block">
+        <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:space-between">
+          <div>
+            <span class="eyebrow amber">Live from the [NS] servers</span>
+            <div style="display:flex;align-items:baseline;gap:12px;margin-top:6px"><b id="live-count" style="font-size:54px;line-height:1;font-family:'JetBrains Mono',monospace">-</b><span class="muted" id="live-label">players online now</span></div>
+          </div>
+          <div id="live-event" class="muted" style="max-width:420px"></div>
+          <div class="btn-row"><a class="btn btn-amber" href="https://stats.necro144.com/stats/beta/servers">See all servers</a><a class="btn btn-ghost" href="https://stats.necro144.com/stats/beta/?x=records">Records board</a></div>
+        </div>
+        <div id="live-servers" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin-top:18px"></div>
+      </div>
+    </div>
+  </section>
+  <script>
+  (function () {
+    var A = "https://stats.necro144.com/stats/beta/api.php?live=1";
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+    function paint(d) {
+      var n = d.servers.reduce(function (a, s) { return a + (s.players || 0); }, 0);
+      document.getElementById("live-count").textContent = n;
+      document.getElementById("live-label").textContent = n === 1 ? "player online now" : "players online now";
+      document.getElementById("live-servers").innerHTML = d.servers.map(function (s) {
+        return '<div style="border:1px solid var(--line,rgba(255,255,255,.12));border-left:3px solid ' + esc(s.color || "#e8a33d") + ';border-radius:10px;padding:10px 12px;background:var(--surface,transparent)"><b style="font-size:14px">' + esc(s.name) + '</b><br><span class="muted" style="font-size:13px">' + (s.up ? s.players + " / " + s.max + " &middot; " + esc(s.map) : "offline") + "</span></div>";
+      }).join("");
+      var e = d.event, box = document.getElementById("live-event");
+      if (e) {
+        var left = e.start - Date.now() / 1000, t;
+        if (e.live) t = "<b>LIVE NOW</b>";
+        else { var dd = Math.floor(left / 86400), hh = Math.floor((left % 86400) / 3600); t = "starts in " + (dd ? dd + " d " : "") + hh + " h"; }
+        box.innerHTML = "<b>Event night: " + esc(e.name) + "</b> on " + esc(e.game) + "<br>Every Friday 8 - 11 PM (Jordan) &middot; " + t;
+      }
+    }
+    function load() { fetch(A).then(function (r) { return r.json(); }).then(paint).catch(function () { document.getElementById("live-strip").style.display = "none"; }); }
+    load(); setInterval(load, 30000);
+  })();
+  </script>
+
+
   <section class="section section-alt" id="what">
     <div class="wrap">
       <div class="section-head reveal">
