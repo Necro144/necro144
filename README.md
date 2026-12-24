@@ -2,12 +2,12 @@
 
 # |Ns| 刀ec[尺]o /A/
 
-**Photographer · web designer · GoldSrc mapper · owner of the [NS] Night-Shift Counter-Strike 1.6 servers**
+**Photographer · web designer · GoldSrc mapper · owner of the [NS] Night-Shift game servers**
 
 Amman, Jordan · Applied Science Private University
 
 [![Website](https://img.shields.io/badge/necro144.com-0b1215?style=for-the-badge&logo=googlechrome&logoColor=2ee6d0)](https://necro144.com)
-[![Server](https://img.shields.io/badge/CS_1.6-173.199.107.158:27055-0b1215?style=for-the-badge&logo=counterstrike&logoColor=ffb703)](https://necro144.com/servers/)
+[![Servers](https://img.shields.io/badge/NS-game_servers-0b1215?style=for-the-badge&logo=steam&logoColor=ffb703)](https://necro144.com/servers/)
 [![Discord](https://img.shields.io/badge/Discord-nec__1999-0b1215?style=for-the-badge&logo=discord&logoColor=7289da)](https://necro144.com/community/discord)
 
 </div>
@@ -16,12 +16,12 @@ Amman, Jordan · Applied Science Private University
 
 ## What I'm working on
 
-I run a classic Counter-Strike 1.6 community, **[NS] Night-Shift**, and write the game modes that run on it.
+I run a gaming community, **[NS] Night-Shift**, and write its game modes and server plugins.
 Everything is built for **AMX Mod X 1.8.2** on ReGameDLL, deployed straight from GitHub to the server.
 
 | Project | What it is | Status |
 |---|---|---|
-| **[BHOP RAGE](https://necro144.com/servers/roadrage)** | Bunny-hop, knife and turbo-ability mod: 9 classes, Rage Points shop, races, map cars, jump stats and leaderboards | 🟢 Live · v1.3.0 |
+| **[BHOP RAGE](https://necro144.com/servers/roadrage)** | Bunny-hop, knife and turbo-ability mod: 9 classes, Rage Points shop, races, map cars, jump stats and leaderboards | v1.3.0 |
 | **[Horror Hunt](https://necro144.com/servers/horror_hunt)** | *Hidden Haunted Seek* - invisible ghosts hunt investigators armed with flashlights | 🟡 Playable · v0.8.0 |
 | **[Base Builder](https://necro144.com/servers/basebuilderdev)** | Zombie building mod - Tirant's 7.4 rebuilt as 7.5-NS: M menu, shop, boss rounds, roles, votes, anti-stuck | 🟡 In testing · 7.5-NS |
 | **[GunGame](https://necro144.com/servers/gungame)** | Written from scratch: 26 weapon levels ending on the knife, knife steals a level, instant respawn, warm-up, M menu, top winners · 5 gg_ maps | 🟢 Installed · 1.0.0-NS |
@@ -31,14 +31,18 @@ Everything is built for **AMX Mod X 1.8.2** on ReGameDLL, deployed straight from
 
 > Mod sources live in private repositories while they are in development. The guides on necro144.com are public.
 
-## Play on the server
+## Play on our servers
 
-```
-connect 173.199.107.158:27055
-```
+| Server | Connect |
+|---|---|
+| [NS] Deathmatch Old School | `connect dm.necro144.com:27015` |
+| [NS] Sven Co-op | `connect 193.70.112.143:27017` |
+| [NS] Half-Life Crossfire | `connect 193.70.112.143:27018` |
+| [NS] No More Room in Hell | `connect 193.70.112.143:27016` |
+| [NS] Day of Defeat: Source | `connect 193.70.112.143:27019` |
+| [NS] Left 4 Dead 2 Hardcore | `connect 193.70.112.143:27020` |
 
-Steam only · the active mode rotates between BHOP RAGE, Horror Hunt, Base Builder and GunGame - the server name shows which one is on.
-Maps and models download automatically and fast from the site.
+Live status: [necro144.com/play](https://necro144.com/play/) · Stats and ranks: [stats.necro144.com](https://stats.necro144.com/)
 
 ## Toolbox
 
