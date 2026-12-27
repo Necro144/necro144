@@ -10,17 +10,24 @@
 <script>(function(){try{var t=localStorage.getItem('site-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <style>
-.chat{max-width:720px;margin:24px auto;padding:0 16px;display:flex;flex-direction:column;gap:10px}
-.log{display:flex;flex-direction:column;gap:10px;min-height:260px}
-.msg{max-width:85%;padding:10px 14px;border-radius:14px;border:1px solid var(--border);white-space:pre-line;overflow-wrap:anywhere}
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden;height:100vh;height:100dvh;margin:0}
+.site-header{flex:none;position:static}
+.site-header .nav{display:flex;align-items:center;justify-content:space-between}
+.chat{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:760px;margin:0 auto;padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box;gap:8px}
+.chat h1{font-size:1.35rem;margin:0}
+.chat .muted{margin:0;font-size:.85rem}
+.log{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--border-strong) transparent;display:flex;flex-direction:column;gap:10px;padding:6px 2px;scroll-behavior:smooth}
+.msg{flex:none;max-width:85%;margin:0;padding:10px 14px;border-radius:14px;border:1px solid var(--border);white-space:pre-line;overflow-wrap:anywhere;line-height:1.5;text-align:left}
 .msg.bot{background:var(--surface);align-self:flex-start;border-bottom-left-radius:4px}
 .msg.me{background:var(--accent-soft);align-self:flex-end;border-bottom-right-radius:4px}
 .msg a{text-decoration:underline}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips{flex:none;display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips button{flex:none;white-space:nowrap}
 .chips button,.send button{font:inherit;cursor:pointer;color:var(--text);background:var(--surface-2);border:1px solid var(--border-strong);border-radius:999px;padding:7px 14px}
-.send{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--bg)}
-.send input{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:11px 16px}
-.send button{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.send{flex:none;display:flex;gap:8px;margin:0}
+.send input{flex:1;min-width:0;font:inherit;font-size:16px;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:11px 16px}
+.send button{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;padding:7px 20px}
 </style>
 </head>
 <body>
@@ -40,6 +47,6 @@
     <button type="submit">Send</button>
   </form>
 </main>
-<script src="bot.js?v=2"></script>
+<script src="bot.js?v=4"></script>
 </body>
 </html>
