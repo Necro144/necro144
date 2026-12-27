@@ -2,7 +2,7 @@
 /* [NS] help bot. No AI service and no keys: it matches the question to the answers below and reads the public live
  * numbers from the stats site. To teach it something, add an entry to ANSWERS. */
 const API = 'https://stats.necro144.com/stats/beta/api.php';
-const DISCORD = 'https://discord.gg/w8nrqPb8vG';
+const DISCORD = 'https://discord.gg/mkPSgChY3k';
 
 const SERVERS = [
   { live: 'Deathmatch', name: 'Deathmatch Old School', game: 'Counter-Strike 1.6', ip: 'dm.necro144.com:27015', nosteam: true,
@@ -246,7 +246,7 @@ function bubble(text, who) {
       const a = document.createElement('a');
       a.textContent = m[1];
       // links are only ever our own: a player name shaped like a link stays text
-      if (/^(steam:\/\/connect\/[a-z0-9]+\.necro144\.com:\d+|https:\/\/([a-z]+\.)?necro144\.com\/|https:\/\/discord\.gg\/w8nrqPb8vG)/.test(m[2])) a.href = m[2];
+      if (/^(steam:\/\/connect\/[a-z0-9]+\.necro144\.com:\d+|https:\/\/([a-z]+\.)?necro144\.com\/|https:\/\/discord\.gg\/mkPSgChY3k)/.test(m[2])) a.href = m[2];
       box.append(a.href ? a : m[0]);
       at = re.lastIndex;
     }
