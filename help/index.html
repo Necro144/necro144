@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>[NS] Help bot | necro144.com</title>
+<meta name="description" content="Ask about the [NS] game servers: how to join, who is playing, VIP, commands, bans and reports.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0c0b0a">
+<script>(function(){try{var t=localStorage.getItem('site-theme');if(t==='light'||t==='dark')document.documentElement.setAttribute('data-theme',t);}catch(e){}})();</script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<style>
+.chat{max-width:720px;margin:24px auto;padding:0 16px;display:flex;flex-direction:column;gap:10px}
+.log{display:flex;flex-direction:column;gap:10px;min-height:260px}
+.msg{max-width:85%;padding:10px 14px;border-radius:14px;border:1px solid var(--border);white-space:pre-line;overflow-wrap:anywhere}
+.msg.bot{background:var(--surface);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--accent-soft);align-self:flex-end;border-bottom-right-radius:4px}
+.msg a{text-decoration:underline}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button,.send button{font:inherit;cursor:pointer;color:var(--text);background:var(--surface-2);border:1px solid var(--border-strong);border-radius:999px;padding:7px 14px}
+.send{display:flex;gap:8px;position:sticky;bottom:0;padding:10px 0;background:var(--bg)}
+.send input{flex:1;min-width:0;font:inherit;color:var(--text);background:var(--surface);border:1px solid var(--border-strong);border-radius:999px;padding:11px 16px}
+.send button{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <nav class="wrap nav" aria-label="Main">
+    <a class="brand" href="/"><span class="brand-mark">N</span><span>Necro<small>necro144.com</small></span></a>
+    <a href="/servers/">Game servers</a>
+  </nav>
+</header>
+<main class="chat">
+  <h1>[NS] Help</h1>
+  <p class="muted">An automatic helper for our game servers. It is not a person.</p>
+  <div class="log" id="log" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form class="send" id="form">
+    <input id="q" maxlength="200" autocomplete="off" placeholder="Ask about the servers…" aria-label="Your question">
+    <button type="submit">Send</button>
+  </form>
+</main>
+<script src="bot.js?v=2"></script>
+</body>
+</html>
