@@ -41,9 +41,18 @@
 
   .mlv-stage{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
   .mlv-screen{position:relative;background:#000;aspect-ratio:16/9}
-  .mlv-screen iframe[hidden]{display:none!important}
-  .mlv-backup{margin:8px 0 0;font-size:.82rem;opacity:.75}
-  .mlv-backup button{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer}
+  .mlv-screen iframe[hidden],.mlv-screen video[hidden]{display:none!important}
+  .mlv-screen video{position:absolute;inset:0;width:100%;height:100%;background:#000;display:block;object-fit:contain}
+  .mlv-fx{width:100%;margin:6px 0 4px;display:grid;gap:10px}
+  .mlv-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  .mlv-lab{font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);min-width:58px}
+  .mlv-row input[type=range]{flex:1 1 160px;min-width:120px;accent-color:var(--accent);height:32px}
+  .mlv-val{font-family:var(--mono);font-size:.85rem;min-width:48px;text-align:right}
+  .mlv-fx .mlv-btn{height:34px;min-width:34px;padding:0 11px;font-size:.82rem}
+  .mlv-fx select{height:34px;border-radius:10px;border:1px solid var(--border-strong);background:var(--surface-2);color:var(--text);font:inherit;font-size:.82rem;padding:0 8px}
+  .mlv-hint{margin:0;font-size:.8rem;color:var(--muted);line-height:1.5}
+  .mlv-more summary{cursor:pointer;font-weight:600;font-size:.9rem;padding:4px 0}
+  .mlv-more > div{display:grid;gap:10px;padding-top:8px}
   .mlv-screen iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:block}
   .mlv-msg{position:absolute;left:12px;right:12px;bottom:12px;padding:10px 14px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font-size:.88rem;display:none}
   .mlv-msg.show{display:block}
@@ -170,7 +179,8 @@
       <div>
         <div class="mlv-stage">
           <div class="mlv-screen">
-            <div id="mlv-video"></div>
+            <video id="mlv-own" controls playsinline preload="metadata" crossorigin="anonymous" controlslist="nodownload"></video>
+            <div id="mlv-video" hidden></div>
             <iframe id="mlv-drive" title="Backup player (Google Drive)" allow="autoplay; fullscreen" allowfullscreen hidden></iframe>
             <div class="mlv-msg" id="mlv-msg" role="status"></div>
           </div>
@@ -179,7 +189,6 @@
               <div class="mlv-kicker" id="mlv-kicker">Song 1 of 5</div>
               <h2 id="mlv-title"></h2>
               <div class="mlv-sub" id="mlv-sub"></div>
-              <p class="mlv-backup"><button id="mlv-src" type="button">Video not playing? Use the Google Drive backup</button></p>
               <div class="mlv-tags" id="mlv-tags"></div>
             </div>
             <div class="mlv-ctrl">
@@ -187,6 +196,59 @@
               <button class="mlv-btn" id="mlv-next" type="button" aria-label="Next song"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
               <button class="mlv-btn" id="mlv-auto" type="button" aria-pressed="true" title="Play the next song when one ends"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>Autoplay</button>
               <button class="mlv-btn share" id="mlv-share" type="button" aria-label="Share this song"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>Share</button>
+            </div>
+            <div class="mlv-fx" id="mlv-fx">
+              <div class="mlv-row">
+                <span class="mlv-lab">Speed</span>
+                <input type="range" id="mlv-speed" min="0.5" max="1.5" step="0.01" value="1" aria-label="Speed">
+                <span class="mlv-val" id="mlv-speedval">1.00×</span>
+              </div>
+              <div class="mlv-row" id="mlv-presets">
+                <button class="mlv-btn" type="button" data-r="0.8" data-p="0">Slowed</button>
+                <button class="mlv-btn" type="button" data-r="1" data-p="1">Normal</button>
+                <button class="mlv-btn" type="button" data-r="1.15" data-p="1">Faster</button>
+                <button class="mlv-btn" type="button" data-r="1.25" data-p="0">Nightcore</button>
+              </div>
+              <div class="mlv-row">
+                <span class="mlv-lab">Pitch</span>
+                <button class="mlv-btn" type="button" id="mlv-keep" aria-pressed="true">Keep original pitch</button>
+                <button class="mlv-btn" type="button" id="mlv-follow" aria-pressed="false">Pitch follows speed</button>
+              </div>
+              <p class="mlv-hint" id="mlv-hint" hidden></p>
+              <details class="mlv-more" id="mlv-more">
+                <summary>More player controls</summary>
+                <div>
+                  <div class="mlv-row">
+                    <span class="mlv-lab">Sound</span>
+                    <button class="mlv-btn" type="button" id="mlv-reverb" aria-pressed="false">Reverb</button>
+                    <button class="mlv-btn" type="button" id="mlv-bass" aria-pressed="false">Bass boost</button>
+                  </div>
+                  <div class="mlv-row">
+                    <span class="mlv-lab">Play</span>
+                    <button class="mlv-btn" type="button" id="mlv-back" aria-label="Back 10 seconds">−10s</button>
+                    <button class="mlv-btn" type="button" id="mlv-fwd" aria-label="Forward 10 seconds">+10s</button>
+                    <button class="mlv-btn" type="button" id="mlv-one" aria-pressed="false">Repeat song</button>
+                    <button class="mlv-btn" type="button" id="mlv-shuf" aria-pressed="false">Shuffle</button>
+                    <button class="mlv-btn" type="button" id="mlv-ab" aria-pressed="false">Loop A–B</button>
+                    <button class="mlv-btn" type="button" id="mlv-pip">Mini player</button>
+                  </div>
+                  <div class="mlv-row">
+                    <span class="mlv-lab">Sleep</span>
+                    <select id="mlv-sleep" aria-label="Sleep timer">
+                      <option value="0">Off</option><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option>
+                    </select>
+                  </div>
+                  <div class="mlv-row">
+                    <span class="mlv-lab">Source</span>
+                    <button class="mlv-btn" type="button" data-src="own">Full player</button>
+                    <button class="mlv-btn" type="button" data-src="yt">YouTube</button>
+                    <button class="mlv-btn" type="button" data-src="gd">Google Drive</button>
+                    <button class="mlv-btn" type="button" data-src="file">Open a file…</button>
+                    <input type="file" id="mlv-file" accept="video/*,audio/*" hidden>
+                  </div>
+                  <p class="mlv-hint">Keys: Space play/pause · ← → 10 seconds · [ ] slower/faster · N next · P previous.</p>
+                </div>
+              </details>
             </div>
           </div>
           <details class="mlv-lyrics" id="mlv-lyrics" open>
@@ -254,6 +316,7 @@
 
   function select(i, play){
     i = (i + SONGS.length) % SONGS.length;
+    if (source !== 'file') source = failed[SONGS[i].id] ? 'yt' : prefSource;
     var s = SONGS[i];
     cur = i;
     msg.classList.remove('show');
@@ -269,13 +332,16 @@
     items.forEach(function(b, k){ b.setAttribute('aria-current', k===i ? 'true' : 'false'); b.classList.remove('playing'); });
     document.title = s.title + ' · My Lyric Videos | Necro';
     if (history.replaceState) history.replaceState(null, '', '#' + s.id);
+    abA = abB = null; paintAB();
+    if (source === 'file') source = prefSource;
     showSource(play);
+    mediaInfo(s);
   }
 
   ol.addEventListener('click', function(e){
     var b = e.target.closest('.mlv-item'); if (!b) return;
     var i = +b.dataset.i;
-    if (i === cur) { if (ready && !useDrive(SONGS[cur])) player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo(); return; }
+    if (i === cur) { toggle(); return; }
     select(i, true);
     if (phone.matches) {
       var top = document.querySelector('.mlv').getBoundingClientRect().top + window.scrollY - (header ? header.offsetHeight : 0);
@@ -283,58 +349,214 @@
     } else if (window.matchMedia('(max-width:900px)').matches) document.querySelector('.mlv-stage').scrollIntoView({behavior:'smooth', block:'start'});
   });
   document.getElementById('mlv-prev').onclick = function(){ select(cur - 1, true); };
-  document.getElementById('mlv-next').onclick = function(){ select(cur + 1, true); };
+  document.getElementById('mlv-next').onclick = function(){ select(nextIndex(), true); };
   autoBtn.onclick = function(){ auto = !auto; autoBtn.setAttribute('aria-pressed', String(auto)); try { localStorage.setItem('mlv-auto', auto ? '1' : '0'); } catch(e){} };
 
-  // Backup: the same files on Google Drive. Drive's player reports no "ended", so autoplay stops there.
-  var backup = false, failed = {};
-  var drive = document.getElementById('mlv-drive'), srcBtn = document.getElementById('mlv-src');
-  function useDrive(s){ return backup || !!failed[s.id]; }
+  // Sources: our own light copy (every control works), YouTube, Google Drive, or a file from the device.
+  var $ = function(id){ return document.getElementById(id); };
+  var own = $('mlv-own'), drive = $('mlv-drive'), OWN = 'https://stats.necro144.com/mylyricvideos/';
+  var prefSource = 'own', source = 'own', failed = {}, fileUrl = null, apiLoaded = false;
+  var rate = 1, keep = true, one = false, shuf = false, abA = null, abB = null, sleepT = null;
+  function load(k, d){ try { var v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }
+  function save(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function native(){ return source === 'own' || source === 'file'; }
+  function press(el, on){ el.setAttribute('aria-pressed', String(!!on)); }
+  function playing(on){ var item = items[cur]; item && item.classList.toggle('playing', on); }
+  function say(t){ msg.textContent = t || ''; msg.classList.toggle('show', !!t); }
+
   function showSource(play){
-    var s = SONGS[cur], d = useDrive(s), yt = document.getElementById('mlv-video');
-    drive.hidden = !d;
-    if (yt) yt.hidden = d;
-    srcBtn.textContent = d ? 'Back to the YouTube player' : 'Video not playing? Use the Google Drive backup';
-    if (d) {
-      msg.classList.remove('show');
-      if (ready) player.pauseVideo();
-      var url = 'https://drive.google.com/file/d/' + s.gd + '/preview';
-      if (drive.getAttribute('src') !== url) drive.src = url;
-    } else {
-      drive.removeAttribute('src');
-      if (ready) player[play ? 'loadVideoById' : 'cueVideoById'](s.yt);
+    var s = SONGS[cur], yt = $('mlv-video');
+    say('');
+    own.hidden = !native(); drive.hidden = source !== 'gd';
+    if (yt) yt.hidden = source !== 'yt';
+    if (!native()) { own.pause(); }
+    if (source !== 'yt' && ready) player.pauseVideo();
+    if (source !== 'gd') drive.removeAttribute('src');
+    if (source === 'own') {
+      var url = OWN + s.id + '.mp4';
+      if (own.getAttribute('src') !== url) own.src = url;
+      if (play) own.play().catch(function(){});
+    } else if (source === 'gd') {
+      var g = 'https://drive.google.com/file/d/' + s.gd + '/preview';
+      if (drive.getAttribute('src') !== g) drive.src = g;
+    } else if (source === 'yt') {
+      if (ready) player[play ? 'loadVideoById' : 'cueVideoById'](s.yt); else loadApi();
     }
+    document.querySelectorAll('[data-src]').forEach(function(b){ press(b, b.dataset.src === source); });
+    applyRate();
   }
-  srcBtn.onclick = function(){
-    var s = SONGS[cur];
-    if (useDrive(s)) { backup = false; delete failed[s.id]; } else backup = true;
-    showSource(true);
+
+  function applyRate(){
+    own.defaultPlaybackRate = rate; own.playbackRate = rate;
+    own.preservesPitch = keep; own.mozPreservesPitch = keep; own.webkitPreservesPitch = keep;
+    if (source === 'yt' && ready) player.setPlaybackRate(rate);
+    $('mlv-speed').value = rate;
+    $('mlv-speedval').textContent = rate.toFixed(2) + '×';
+    press($('mlv-keep'), keep); press($('mlv-follow'), !keep);
+    var h = $('mlv-hint');
+    h.hidden = native();
+    h.textContent = source === 'yt' ? 'YouTube only has fixed speeds (0.5, 0.75, 1, 1.25, 1.5) and always keeps the pitch. Switch to Full player for the rest.'
+      : source === 'gd' ? 'Google Drive does not let this page control its player. Switch to Full player, or download the file and use “Open a file”.' : '';
+  }
+  function setRate(r, k){
+    rate = Math.min(1.5, Math.max(0.5, Math.round(r * 100) / 100));
+    if (k !== undefined) keep = k;
+    save('mlv-rate', rate); save('mlv-keep', keep ? '1' : '0');
+    applyRate();
+  }
+  $('mlv-speed').oninput = function(){ setRate(+this.value); };
+  $('mlv-presets').onclick = function(e){ var b = e.target.closest('[data-r]'); if (b) setRate(+b.dataset.r, b.dataset.p === '1'); };
+  $('mlv-keep').onclick = function(){ setRate(rate, true); };
+  $('mlv-follow').onclick = function(){ setRate(rate, false); };
+
+  function toggle(){
+    if (native()) { own.paused ? own.play().catch(function(){}) : own.pause(); }
+    else if (source === 'yt' && ready) player.getPlayerState() === 1 ? player.pauseVideo() : player.playVideo();
+  }
+  function now(){ return native() ? own.currentTime : (ready ? player.getCurrentTime() : 0); }
+  function seek(t){
+    t = Math.max(0, t);
+    if (native()) own.currentTime = t; else if (source === 'yt' && ready) player.seekTo(t, true);
+  }
+  $('mlv-back').onclick = function(){ seek(now() - 10); };
+  $('mlv-fwd').onclick = function(){ seek(now() + 10); };
+
+  function nextIndex(){
+    if (!shuf) return cur + 1;
+    var n; do { n = Math.floor(Math.random() * SONGS.length); } while (n === cur && SONGS.length > 1);
+    return n;
+  }
+  function ended(){
+    playing(false);
+    if (one) { seek(0); if (native()) own.play().catch(function(){}); else if (ready) player.playVideo(); return; }
+    if (auto) select(nextIndex(), true);
+  }
+
+  $('mlv-one').onclick = function(){ one = !one; press(this, one); };
+  $('mlv-shuf').onclick = function(){ shuf = !shuf; press(this, shuf); save('mlv-shuf', shuf ? '1' : '0'); };
+
+  function paintAB(){
+    var b = $('mlv-ab'); if (!b) return;
+    b.textContent = abA === null ? 'Loop A–B' : abB === null ? 'Set end (B)' : 'Stop loop';
+    press(b, abA !== null);
+  }
+  $('mlv-ab').onclick = function(){
+    if (abA === null) abA = now();
+    else if (abB === null) { if (now() > abA + 1) { abB = now(); seek(abA); } }
+    else abA = abB = null;
+    paintAB();
+  };
+  setInterval(function(){ if (abB !== null && (now() >= abB || now() < abA - 1)) seek(abA); }, 250);
+
+  $('mlv-sleep').onchange = function(){
+    clearTimeout(sleepT);
+    var m = +this.value, sel = this;
+    if (m) sleepT = setTimeout(function(){ own.pause(); if (ready) player.pauseVideo(); if (source === 'gd') drive.removeAttribute('src'); sel.value = '0'; say('Sleep timer: paused.'); }, m * 60000);
   };
 
-  // 2026-12-12: the videos play from YouTube (unlisted or public) through its player API.
+  if (!document.pictureInPictureEnabled) $('mlv-pip').hidden = true;
+  $('mlv-pip').onclick = function(){
+    if (document.pictureInPictureElement) document.exitPictureInPicture();
+    else if (native()) own.requestPictureInPicture().catch(function(){ say('Press play first, then try the mini player.'); });
+    else say('The mini player works with Full player.');
+  };
+
+  // Reverb and bass. The audio graph is only built the first time one of them is turned on.
+  var ac = null, bassF, wet, fx = { reverb: false, bass: false };
+  function graph(){
+    if (ac) { ac.resume(); return true; }
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
+    ac = new C();
+    var src = ac.createMediaElementSource(own), verb = ac.createConvolver(), n = Math.floor(ac.sampleRate * 2.8);
+    var ir = ac.createBuffer(2, n, ac.sampleRate);
+    for (var c = 0; c < 2; c++) { var d = ir.getChannelData(c); for (var k = 0; k < n; k++) d[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / n, 3); }
+    verb.buffer = ir;
+    bassF = ac.createBiquadFilter(); bassF.type = 'lowshelf'; bassF.frequency.value = 160; bassF.gain.value = 0;
+    wet = ac.createGain(); wet.gain.value = 0;
+    var lim = ac.createDynamicsCompressor(); lim.threshold.value = -3; lim.ratio.value = 12;
+    src.connect(bassF); bassF.connect(lim); bassF.connect(verb); verb.connect(wet); wet.connect(lim); lim.connect(ac.destination);
+    return true;
+  }
+  ['reverb', 'bass'].forEach(function(k){
+    $('mlv-' + k).onclick = function(){
+      if (!native()) { say('Reverb and bass work with Full player.'); return; }
+      if (!graph()) { say('This browser cannot add effects.'); return; }
+      fx[k] = !fx[k]; press(this, fx[k]);
+      wet.gain.value = fx.reverb ? 0.35 : 0; bassF.gain.value = fx.bass ? 8 : 0;
+    };
+  });
+  own.addEventListener('play', function(){ if (ac) ac.resume(); playing(true); say(''); });
+  own.addEventListener('pause', function(){ playing(false); });
+  own.addEventListener('ended', ended);
+  own.addEventListener('loadedmetadata', applyRate);
+  own.addEventListener('error', function(){
+    if (source !== 'own' || !own.getAttribute('src')) return;
+    failed[SONGS[cur].id] = true; source = 'yt'; showSource(false);
+  });
+
+  document.querySelectorAll('[data-src]').forEach(function(b){
+    b.onclick = function(){
+      if (b.dataset.src === 'file') { $('mlv-file').click(); return; }
+      prefSource = source = b.dataset.src; showSource(true);
+    };
+  });
+  $('mlv-file').onchange = function(){
+    var f = this.files[0]; if (!f) return;
+    if (fileUrl) URL.revokeObjectURL(fileUrl);
+    fileUrl = URL.createObjectURL(f);
+    source = 'file'; own.src = fileUrl; showSource(true); own.play().catch(function(){});
+    $('mlv-title').textContent = f.name.replace(/\.[^.]+$/, ''); $('mlv-sub').textContent = 'From your device (not uploaded anywhere)';
+    this.value = '';
+  };
+
+  document.addEventListener('keydown', function(e){
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|SELECT|TEXTAREA|BUTTON|SUMMARY|VIDEO|A)$/.test(e.target.tagName)) return;
+    var k = e.key.toLowerCase();
+    if (k === ' ') toggle(); else if (k === 'arrowleft') seek(now() - 10); else if (k === 'arrowright') seek(now() + 10);
+    else if (k === '[') setRate(rate - 0.05); else if (k === ']') setRate(rate + 0.05);
+    else if (k === 'n') select(nextIndex(), true); else if (k === 'p') select(cur - 1, true); else return;
+    e.preventDefault();
+  });
+
+  function mediaInfo(s){
+    if (!('mediaSession' in navigator)) return;
+    navigator.mediaSession.metadata = new MediaMetadata({ title: s.title, artist: 'Necro', album: 'My Lyric Videos' });
+    navigator.mediaSession.setActionHandler('previoustrack', function(){ select(cur - 1, true); });
+    navigator.mediaSession.setActionHandler('nexttrack', function(){ select(nextIndex(), true); });
+  }
+
   function onState(e){
-    var item = items[cur];
-    if (e.data === 1) { msg.classList.remove('show'); item && item.classList.add('playing'); }
-    else if (e.data === 2 || e.data === 0) { item && item.classList.remove('playing'); }
-    if (e.data === 0 && auto) select(cur + 1, true);
+    if (source !== 'yt') return;
+    if (e.data === 1) { say(''); playing(true); }
+    else if (e.data === 2) playing(false);
+    else if (e.data === 0) ended();
   }
   window.onYouTubeIframeAPIReady = function(){
     player = new YT.Player('mlv-video', {
       videoId: SONGS[cur].yt, width: '100%', height: '100%',
       playerVars: { playsinline: 1, rel: 0 },
       events: {
-        onReady: function(){ ready = true; if (player.getVideoData().video_id !== SONGS[cur].yt) player.cueVideoById(SONGS[cur].yt); },
+        onReady: function(){ ready = true; showSource(false); },
         onStateChange: onState,
-        onError: function(){ failed[SONGS[cur].id] = true; showSource(false); }
+        onError: function(){ if (source === 'yt') { source = 'gd'; showSource(false); } }
       }
     });
   };
+  function loadApi(){
+    if (apiLoaded) return;
+    apiLoaded = true;
+    var api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(api);
+    setTimeout(function(){ if (!ready && source === 'yt') { source = 'gd'; showSource(false); } }, 10000);   // YouTube blocked or down
+  }
+
+  rate = Math.min(1.5, Math.max(0.5, +load('mlv-rate', 1) || 1));
+  keep = load('mlv-keep', '1') === '1';
+  shuf = load('mlv-shuf', '0') === '1'; press($('mlv-shuf'), shuf);
+  if (!phone.matches) $('mlv-more').open = true;
 
   var start = 0, h = location.hash.slice(1);
   SONGS.forEach(function(s, i){ if (s.id === h) start = i; });
   select(start, false);
-  var api = document.createElement('script'); api.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(api);
-  setTimeout(function(){ if (!ready) { backup = true; showSource(false); } }, 10000);   // YouTube blocked or down
 })();
 </script>
 <script src="/assets/js/site.js" defer></script>
